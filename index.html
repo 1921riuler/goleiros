@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goleiros: gols evitados</title>
+<meta name="description" content="Quantos gols cada goleiro da Série A evitou em relação ao que os chutes pediam (xGOT), de 2022 a 2026, e se ser bom debaixo das traves se repete de um ano para o outro.">
+<meta name="claude:search" content="Goleiros do Brasileirão Série A 2022 a 2026: gols evitados pelo xGOT, defesas acima do esperado, ranking de goleiros por temporada e na carreira, persistência de um ano para o outro e quanto é sorte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1210;--surface:#141d1a;--line:#26332e;--fg:#eaf1ee;--muted:#9bada6;--accent:#43c493;--hot:#ff8f6b;--warn:#f2c14e;--away:#6ea8ff;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topo{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);padding-top:18px}
+.topo a{color:var(--muted);text-decoration:none}
+header h1{font-size:clamp(34px,5vw,52px);max-width:26ch;margin-top:18px}
+header p,.intro{color:var(--muted);max-width:70ch;margin:12px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px}
+.kpis b{display:block;font:700 44px/1 var(--display)}
+.kpis span{font-size:14px;color:var(--muted);max-width:28ch;display:block}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+@media(max-width:900px){.duas{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.painel h3{font-size:24px}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px var(--body);fill:var(--muted)}
+.barras{display:grid;gap:3px;margin-top:16px}
+.br{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.br .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .n small{color:var(--muted)}
+.br.br-br .n{color:var(--accent);font-weight:600}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.trilho{position:relative;height:18px}
+.trilho .bar{position:absolute;top:3px;height:12px;border-radius:3px}
+.trilho .ci{position:absolute;top:8px;height:2px;background:var(--fg);opacity:.5}
+.trilho .zero{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--fg);opacity:.45}
+.eixo{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;font-size:12px;color:var(--muted)}
+.eixo div{display:flex;justify-content:space-between}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px;align-items:center}
+.filtros select,.filtros input{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--body)}
+.filtros input{width:200px}
+.contagem{font-size:14px;color:var(--muted);margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px var(--body);color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.e,td.e{text-align:left}
+td small{color:var(--muted)}
+tr.br-br td{background:rgba(67,196,147,.07)}
+.mais{margin-top:12px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 14px;font:14px var(--body);cursor:pointer}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--line);color:var(--fg)}
+.pill.ok{background:rgba(67,196,147,.2);color:var(--accent)}.pill.ruim{background:rgba(255,143,107,.18);color:var(--hot)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:1100px){.tres{grid-template-columns:minmax(0,1fr)}}
+.lista{font-size:14px}.lista td{padding:6px 4px}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(min-width:601px){.br,.eixo{grid-template-columns:300px minmax(0,1fr) 48px}}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.mini div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.mini b{display:block;font:700 28px/1 var(--display)}
+.mini span{font-size:13px;color:var(--muted)}
+.seg{display:inline-block;height:10px;border-radius:2px;vertical-align:middle}
+.nota{color:var(--muted);font-size:14px;max-width:80ch}
+.texto p{max-width:80ch}
+.calc{display:grid;gap:12px;margin-top:6px}
+.calc label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.calc label b{color:var(--fg);float:right}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--body)}
+.resultado{margin:14px 0 6px;display:flex;align-items:baseline;gap:12px}
+.resultado b{font:700 54px/1 var(--display);color:var(--accent)}
+.resultado span{color:var(--muted);font-size:14px}
+</style>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="topo"><a href="https://1921riuler.github.io/">@1921riuler</a><span id="atualizado"></span></div>
+  <h1>Goleiro que salva muito num ano quase nunca repete no seguinte</h1>
+  <p>Gols evitados por cada goleiro da Série A de 2022 a 2026, medidos contra o que cada chute no alvo pedia (xGOT, a qualidade do chute depois de sair). Quem evitou mais, quem deixou entrar mais e quanto disso é sorte.</p>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Os goleiros de 2022 a 2026</h2>
+  <p class="intro">Gols evitados = o que os chutes no alvo esperavam menos os gols que entraram, contra a média da liga. O "esperado pela habilidade" é a estimativa encolhida: o que sobra do saldo depois de descontar a sorte, em gols a cada 100 chutes no alvo.</p>
+  <div class="filtros"><input id="busca" placeholder="Buscar goleiro ou time"><span class="contagem" id="contagem-c"></span></div>
+  <div class="scroll"><table id="carreira"></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Temporada a temporada</h2>
+  <p class="intro">Goleiros com 40 ou mais chutes no alvo na temporada. Em uma temporada só, a sorte pesa mais do que a habilidade.</p>
+  <div class="filtros"><select id="f-ano"></select><select id="f-ord"><option value="cima">Mais gols evitados</option><option value="baixo">Menos gols evitados</option></select><span class="contagem" id="contagem-t"></span></div>
+  <div class="scroll"><table id="temporadas"></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Isso se repete no ano seguinte?</h2>
+  <p class="intro">Cada ponto é um goleiro com 80 ou mais chutes no alvo em duas temporadas seguidas: gols evitados a cada 100 chutes num ano (horizontal) e no seguinte (vertical). Se houvesse habilidade forte, os pontos subiriam em diagonal.</p>
+  <div class="duas">
+   <div class="painel"><h3>Ano a ano</h3><p class="sub" id="sc-sub"></p><svg id="sc" viewBox="0 0 480 380" role="img" aria-label="Gráfico de dispersão de gols evitados em dois anos seguidos"></svg></div>
+   <div class="painel"><h3>Quanto é habilidade</h3><p class="sub">Desvio-padrão em gols a cada 100 chutes no alvo</p><div class="mini" id="cards"></div><p class="nota" id="cards-txt"></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap texto">
+  <h2>Como funciona</h2>
+  <p><b>Chutes.</b> Mapa de finalizações do Sofascore: <span id="n-sot"></span> chutes no alvo (gols e defesas) em <span id="n-jogos"></span> jogos, sem pênaltis e gols contra. O xGOT do Sofascore já considera onde a bola vai no gol. Faltaram xGOT em <span id="n-sem"></span> chutes, que ficam de fora.</p>
+  <p><b>Goleiro de cada jogo.</b> O mapa de chutes não diz quem estava no gol. O goleiro vem das escalações do API-Football: o goleiro do time com mais minutos no jogo, só se jogou 80 minutos ou mais. Jogos sem goleiro identificado ficam de fora (<span id="n-nao"></span>).</p>
+  <p><b>Gols evitados.</b> O xGOT do Sofascore passa dos gols reais (a razão gols/xGOT fica entre 0,87 e 0,93, conforme a temporada). Por isso cada xGOT é ajustado ao nível de gols da própria temporada, e o resultado diz quanto o goleiro evitou em relação ao goleiro médio.</p>
+  <p><b>Sorte.</b> O z é o saldo dividido pela variação esperada só por acaso (soma de p(1−p) dos chutes). Com muitos goleiros olhados, alguns passam de 2 sem que isso seja habilidade.</p>
+  <p><b>Limites.</b> Os chutes de 2020 e 2021 ficam de fora (sem escalações). Defesas de bola parada, saídas do gol e jogo com os pés não entram. Goleiro de time que sofre chutes mais difíceis é mais bem medido pelo xGOT, mas não perfeitamente.</p>
+  <p class="nota">Código e método: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/goleiros">base-futebol-br/analises/goleiros</a>. Mesma ideia do <a href="https://1921riuler.github.io/xg-proprio/">xG próprio</a>, aplicada a quem defende.</p>
+ </div>
+</section>
+<footer class="band">
+ <div class="wrap">Dados: Sofascore (chutes e xGOT), API-Football (escalações) e a base-futebol-br. <a href="https://1921riuler.github.io/">Outros projetos</a>.</div>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d = 0) => v == null ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (v, d = 0) => v == null ? '–' : num(v * 100, d) + '%';
+const sg = (v, d = 1) => v == null ? '–' : (v >= 0.5 * 10 ** -d ? '+' : '') + num(v, d);
+const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const cor = v => v > 0.05 ? 'var(--accent)' : v < -0.05 ? 'var(--hot)' : 'var(--fg)';
+let D;
+
+function cabecalho() {
+  const t = D.total, p = D.persistencia, c = p.correlacao;
+  $('atualizado').textContent = 'Atualizado em ' + dataBR(D.gerado);
+  $('n-sot').textContent = num(t.sot); $('n-jogos').textContent = num(t.jogos); $('n-sem').textContent = num(t.sem_xgot); $('n-nao').textContent = num(t.nao_casou);
+  $('kpis').innerHTML = [
+    [num(t.sot), `chutes no alvo em ${num(t.jogos)} jogos; ${pct(1 - t.gols / t.sot)} viraram defesa`],
+    [num(c.r, 2), `correlação, de um ano para o seguinte, dos gols evitados por chute · ${num(c.ic90[0], 2)} a ${num(c.ic90[1], 2)}`],
+    [num(p.sd_habilidade, 1), 'gols a cada 100 chutes no alvo: tamanho da habilidade; a sorte vale ' + num(p.sd_sorte, 1)],
+    [D.carreira.length, 'goleiros com 250+ chutes no alvo faceados'],
+  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+function cabeca() { return '<tr><th class="e">Goleiro</th><th>Chutes no alvo</th><th>Gols</th><th>xGOT</th><th>Evitados</th><th>Por 100</th><th>Esperado</th><th>z</th></tr>'; }
+
+function carreira() {
+  const q = norm($('busca').value);
+  const L = D.carreira.filter(g => !q || norm(g.goleiro + ' ' + g.time).includes(q));
+  $('contagem-c').textContent = L.length + ' goleiros';
+  $('carreira').innerHTML = '<tr><th class="e">Goleiro</th><th class="e">Anos</th><th>Chutes no alvo</th><th>Gols</th><th>xGOT</th><th>Evitados</th><th>Por 100</th><th>Esperado</th><th>z</th></tr>' +
+    L.map(g => `<tr><td class="e"><b>${esc(g.goleiro)}</b> <small style="color:var(--muted)">${esc(g.time)}</small></td><td class="e">${g.anos}</td><td>${num(g.sot)}</td><td>${num(g.gols)}</td><td>${num(g.xgot, 1)}</td><td style="color:${cor(g.evitados)}"><b>${sg(g.evitados)}</b></td><td>${sg(g.por100)}</td><td>${sg(g.esperado)}</td><td>${sg(g.z, 1)}</td></tr>`).join('');
+}
+
+function temporadas() {
+  const ano = +$('f-ano').value, baixo = $('f-ord').value === 'baixo';
+  const L = D.temporadas.filter(t => t.ano === ano).sort((a, b) => baixo ? a.evitados - b.evitados : b.evitados - a.evitados);
+  $('contagem-t').textContent = L.length + ' goleiros';
+  $('temporadas').innerHTML = '<tr><th class="e">Goleiro</th><th>Jogos</th><th>Chutes no alvo</th><th>Gols</th><th>xGOT</th><th>Evitados</th><th>Por 100</th><th>Esperado</th><th>z</th></tr>' +
+    L.map(t => `<tr><td class="e"><b>${esc(t.goleiro)}</b> <small style="color:var(--muted)">${esc(t.time)}</small></td><td>${t.jogos}</td><td>${num(t.sot)}</td><td>${num(t.gols)}</td><td>${num(t.xgot, 1)}</td><td style="color:${cor(t.evitados)}"><b>${sg(t.evitados)}</b></td><td>${sg(t.por100)}</td><td>${sg(t.esperado)}</td><td>${sg(t.z, 1)}</td></tr>`).join('');
+}
+
+function dispersao() {
+  const P = D.persistencia, pr = P.pares, c = P.correlacao;
+  $('sc-sub').textContent = `${pr.length} pares de temporadas seguidas · r ${num(c.r, 2)} (${num(c.ic90[0], 2)} a ${num(c.ic90[1], 2)})`;
+  const W = 480, H = 380, l = 44, r = 14, t = 14, b = 40, lim = 12;
+  const x = v => l + (v + lim) / (2 * lim) * (W - l - r), y = v => t + (lim - v) / (2 * lim) * (H - t - b);
+  let o = '';
+  for (const v of [-10, -5, 0, 5, 10]) {
+    o += `<line x1="${x(v)}" x2="${x(v)}" y1="${t}" y2="${H - b}" stroke="${v ? '#26332e' : '#3a4a43'}"/><line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#26332e' : '#3a4a43'}"/>`;
+    o += `<text x="${x(v)}" y="${H - b + 16}" text-anchor="middle">${v > 0 ? '+' : ''}${v}</text><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' : ''}${v}</text>`;
+  }
+  o += `<line x1="${x(-lim)}" y1="${y(-lim)}" x2="${x(lim)}" y2="${y(lim)}" stroke="#9bada6" stroke-dasharray="4 4" opacity=".6"/>`;
+  for (const [nome, ano, a, bb] of pr) {
+    const A = Math.max(-lim, Math.min(lim, a)), B = Math.max(-lim, Math.min(lim, bb));
+    o += `<circle cx="${x(A)}" cy="${y(B)}" r="5" fill="#43c493" fill-opacity=".7"><title>${esc(nome)} ${ano}→${ano + 1}: ${sg(a)} e ${sg(bb)}</title></circle>`;
+  }
+  o += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle">gols evitados por 100 chutes no alvo, no ano</text><text transform="translate(12 ${(t + H - b) / 2}) rotate(-90)" text-anchor="middle">no ano seguinte</text>`;
+  $('sc').innerHTML = o;
+  $('cards').innerHTML = `<div><b>${num(P.sd_observado, 1)}</b><span>variação observada entre goleiros-temporada (${P.n_temporadas})</span></div><div><b>${num(P.sd_sorte, 1)}</b><span>variação esperada só pela sorte</span></div><div><b>${num(P.sd_habilidade, 1)}</b><span>o que sobra: habilidade</span></div>`;
+  $('cards-txt').textContent = 'A diferença entre os goleiros que a sorte explicaria e o que de fato se vê é pequena. A linha tracejada é a de quem repetisse o mesmo resultado nos dois anos.';
+}
+
+fetch('dados.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  D = d;
+  $('f-ano').innerHTML = [...D.anos].reverse().map(a => `<option>${a}</option>`).join('');
+  $('busca').oninput = carreira; $('f-ano').onchange = $('f-ord').onchange = temporadas;
+  cabecalho(); carreira(); temporadas(); dispersao();
+}).catch(e => { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">Não foi possível carregar os dados.</p>'); console.error(e); });
+</script>
+<script data-goatcounter="https://1921riuler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
